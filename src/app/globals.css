@@ -8,6 +8,7 @@
   --color-muted: #566360;
   --color-line: #d3dad7;
   --color-heart: #af2347;
+  --color-logo: #9d0b0e;
   --color-heart-soft: #f6e3e8;
   --color-on-heart: #ffffff;
   --color-moss: #356447;
@@ -29,6 +30,7 @@
     --color-muted: #9ca9a5;
     --color-line: #2c3532;
     --color-heart: #ec6a88;
+    --color-logo: #ef6f7c;
     --color-heart-soft: #3a1e26;
     --color-on-heart: #1a0c10;
     --color-moss: #7db892;
@@ -46,6 +48,7 @@
       --color-muted: #9ca9a5;
       --color-line: #2c3532;
       --color-heart: #ec6a88;
+      --color-logo: #ef6f7c;
       --color-heart-soft: #3a1e26;
       --color-on-heart: #1a0c10;
       --color-moss: #7db892;
@@ -130,4 +133,25 @@
   .heartbeat {
     animation: heartbeat 1.4s ease-in-out infinite;
   }
+}
+
+/* Header logo: SVG files in public/logo used as masks, filled with theme colours */
+.logo {
+  position: relative;
+  display: inline-block;
+  aspect-ratio: 428.5 / 289;
+}
+.logo > span {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--logo-mask) center / contain no-repeat;
+  mask: var(--logo-mask) center / contain no-repeat;
+}
+.logo-tekst {
+  --logo-mask: url("/logo/tekst.svg");
+  background: var(--color-logo);
+}
+.logo-symbol {
+  --logo-mask: url("/logo/symbol.svg");
+  background: var(--color-ink);
 }

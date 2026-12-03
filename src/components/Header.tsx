@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
@@ -11,43 +12,76 @@ const NAV = [
   { href: "/kontakt", label: "Kontakt" },
 ];
 
-/** Hjerterom mark: a heart with a four-pane window in the upper right ("hjerte-rom"). Panes are see-through. */
-export function Heart({ className = "" }: { className?: string }) {
+/** Hjerterom logo. Two masked layers so the colours follow the light/dark theme. */
+export function Logo({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
-      <path fillRule="evenodd" fill="var(--color-heart)" d="M32 56C14 44 4 33 4 21C4 11.5 11 5 19.5 5C25.5 5 29.8 8.4 32 13C34.2 8.4 38.5 5 44.5 5C53 5 60 11.5 60 21C60 33 50 44 32 56ZM37 13h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1ZM46 13h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1ZM37 22h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1ZM46 22h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z" />
-    </svg>
+    <span aria-hidden="true" className={`logo ${className}`}>
+      <span className="logo-tekst" />
+      <span className="logo-symbol" />
+    </span>
   );
 }
 
 export function Header() {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // Close the mobile menu when the page changes or Escape is pressed
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const links = (mobile: boolean) =>
+    NAV.map((n) => {
+      const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+      return (
+        <Link
+          key={n.href}
+          href={n.href}
+          aria-current={active ? "page" : undefined}
+          className={`font-bold ${mobile ? "rounded-xl px-4 py-3 text-lg" : "rounded-full px-3 py-1.5 text-[0.95rem]"} ${
+            active ? "bg-heart-soft text-ink" : "text-muted hover:bg-paper hover:text-ink"
+          }`}
+        >
+          {n.label}
+        </Link>
+      );
+    });
+
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight" aria-label="Hjerterom, forside">
-          <Heart className="heartbeat h-[28px] w-[28px]" />
-          Hjerterom
+      <div className="mx-auto flex max-w-6xl items-center gap-x-6 px-4 py-3">
+        <Link href="/" className="flex items-center" aria-label="Hjerterom, forside">
+          <Logo className="h-14 sm:h-[72px]" />
         </Link>
-        <nav className="ml-auto flex flex-wrap gap-1">
-          {NAV.map((n) => {
-            const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-[0.95rem] font-bold ${
-                  active ? "bg-heart-soft text-ink" : "text-muted hover:bg-paper hover:text-ink"
-                }`}
-              >
-                {n.label}
-              </Link>
-            );
-          })}
+        <nav aria-label="Hovedmeny" className="ml-auto hidden gap-1 sm:flex">
+          {links(false)}
         </nav>
-        <ThemeToggle />
+        <div className="ml-auto flex items-center gap-1 sm:ml-0">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobilmeny"
+            aria-label={open ? "Lukk meny" : "Åpne meny"}
+            className="grid size-10 place-items-center rounded-full text-ink hover:bg-paper sm:hidden"
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
+        </div>
       </div>
+      {open && (
+        <nav id="mobilmeny" aria-label="Hovedmeny" className="border-t border-line bg-surface px-4 py-3 sm:hidden">
+          <div className="flex flex-col gap-1">{links(true)}</div>
+        </nav>
+      )}
     </header>
   );
 }

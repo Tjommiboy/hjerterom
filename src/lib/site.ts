@@ -8,6 +8,25 @@ export const SHOP_DEFAULTS = {
   email: "hjerteromibergen@gmail.com",
 } as const;
 
+/** Address for businesses that want to partner with or donate to Hjerterom. */
+export const PARTNER_EMAIL = "samarbeid@hjerteromibergen.org";
+
+/** Partners named by Hjerterom (Oct 2026). */
+export const PARTNERS = [
+  "Meny",
+  "Kiwi",
+  "Prix",
+  "Coop",
+  "Musti",
+  "Gigaboks",
+  "Matsentralen",
+  "Europris",
+  "Sparkjøp",
+  "Flügger Farge",
+  "SpareBank 1 Sognefjorden",
+  "Loppe",
+] as const;
+
 /** Sanity values win; empty fields fall back to SHOP_DEFAULTS. */
 export function withDefaults(s: SiteSettings | null): SiteSettings {
   return {
