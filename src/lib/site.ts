@@ -11,6 +11,9 @@ export const SHOP_DEFAULTS = {
 /** Address for businesses that want to partner with or donate to Hjerterom. */
 export const PARTNER_EMAIL = "samarbeid@hjerteromibergen.org";
 
+/** Address for people who want to volunteer. */
+export const VOLUNTEER_EMAIL = "frivillig@hjerteromibergen.org";
+
 /** Partners named by Hjerterom (Oct 2026). */
 export const PARTNERS = [
   "Meny",
