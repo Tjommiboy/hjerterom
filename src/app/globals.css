@@ -155,3 +155,44 @@
   --logo-mask: url("/logo/symbol.svg");
   background: var(--color-ink);
 }
+
+/* Julelandsby (Julelandsby.tsx): cosy Christmas village in the header.
+   Light mode = pale birch wood like a candle arch, dark mode = faint white paper cut. */
+.julelandsby {
+  --jl-fill: #efe3cf;
+  --jl-edge: #c9b494;
+  --jl-ground: #f4ece0;
+  --jl-flake: #d9c9ae;
+  --jl-door: #b79a72;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+:root[data-theme="dark"] .julelandsby {
+  --jl-fill: rgb(233 238 240 / 0.16);
+  --jl-edge: transparent;
+  --jl-ground: rgb(233 238 240 / 0.14);
+  --jl-flake: rgb(233 238 240 / 0.6);
+  --jl-door: rgb(139 152 154 / 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .julelandsby {
+    --jl-fill: rgb(233 238 240 / 0.16);
+    --jl-edge: transparent;
+    --jl-ground: rgb(233 238 240 / 0.14);
+    --jl-flake: rgb(233 238 240 / 0.6);
+    --jl-door: rgb(139 152 154 / 0.6);
+  }
+}
+.jl-house { fill: var(--jl-fill); stroke: var(--jl-edge); stroke-width: 0.6; stroke-linejoin: round; }
+.jl-ground { fill: var(--jl-ground); }
+.jl-flake { fill: var(--jl-flake); }
+.jl-door { fill: var(--jl-door); }
+.jl-win { fill: #f6b445; opacity: 0.85; filter: drop-shadow(0 0 1.5px rgb(246 180 69 / 0.7)); }
+.jl-flicker { animation: jl-flicker 3s ease-in-out infinite alternate; }
+@keyframes jl-flicker {
+  from { opacity: 0.85; }
+  to { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jl-flicker { animation: none; }
+}
