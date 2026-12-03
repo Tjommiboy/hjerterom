@@ -12,12 +12,25 @@ import { useEffect, useRef } from "react";
  *   color   "grey" | "heart"
  *   opacity 0.06 (barely there) – 0.5 (strong)
  *   speed   0.3 (slow) – 2 (fast)
+ *   christmas "auto" = Christmas drawings and light snow from 1 Dec to 6 Jan
+ *             "on" / "off" = force it (handy for testing)
+ *   xmasShare share of the drawings that are Christmas ones (0–1)
+ *   snow      number of snowflakes on desktop (half on mobile, none with reduced motion)
  */
 const SETTINGS = {
   mode: "draw" as "draw" | "float" | "pattern",
   color: "grey" as "grey" | "heart",
   opacity: 0.22,
   speed: 1,
+  christmas: "auto" as "auto" | "on" | "off",
+  xmasShare: 0.6,
+  snow: 28,
+};
+
+const isChristmas = () => {
+  if (SETTINGS.christmas !== "auto") return SETTINGS.christmas === "on";
+  const d = new Date();
+  return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
 };
 
 // One-line drawings on a 64×64 grid
@@ -40,6 +53,23 @@ const SHAPES: Record<string, string> = {
 };
 const NAMES = Object.keys(SHAPES);
 
+// Christmas drawings, same one-line style
+const XMAS_SHAPES: Record<string, string> = {
+  juletre: "M32 6L16 26h8L12 42h10L8 54h48L42 42h10L40 26h8ZM28 54v6h8v-6",
+  stjerne: "M32 6l7 16l17 2l-13 11l4 17l-15-9l-15 9l4-17L8 24l17-2Z",
+  kule: circ(32, 38, 16) + "M28 16h8v6h-8ZM32 16c0-5 5-7 5-11M18 34c8 4 20 4 28 0M20 44c8 3 16 3 24 0",
+  pakke: "M10 26h44v30H10ZM6 18h52v8H6ZM32 18v38M32 18c-6-10-18-8-12-2c4 3 12 2 12 2c6-10 18-8 12-2c-4 3-12 2-12 2",
+  snokrystall:
+    "M32 6v52M9.5 19l45 26M9.5 45l45-26M26 11l6 6l6-6M26 53l6-6l6 6M11 27l8-2l-2-8M53 37l-8 2l2 8M11 37l8 2l-2 8M53 27l-8-2l2-8",
+  lys: "M24 28h16v28H24ZM32 28v-6m0 0c-5-4-2-10 0-15c2 5 5 11 0 15M18 56h28",
+  nisselue: "M8 46h40v10H8ZM12 46C16 26 28 12 44 14c8 1 10 8 8 14" + circ(52, 32, 4),
+  pepperkake: circ(32, 14, 7) + "M26 22h12l14 8l-4 6l-10-4v10l8 16l-6 4l-8-14l-8 14l-6-4l8-16V32l-10 4l-4-6Z",
+};
+const XMAS_NAMES = Object.keys(XMAS_SHAPES);
+const ALL_SHAPES: Record<string, string> = { ...SHAPES, ...XMAS_SHAPES };
+
+type Flake = { x: number; y: number; r: number; vy: number; sway: number };
+
 type Item = {
   k: string; x: number; y: number; size: number; rot: number;
   t?: number; dur?: number; vy?: number; vr?: number; sway?: number;
@@ -60,10 +90,10 @@ export function DoodleBackground() {
     svg.setAttribute("height", "0");
     svg.style.position = "absolute";
     document.body.appendChild(svg);
-    for (const k of NAMES) {
-      paths[k] = new Path2D(SHAPES[k]);
+    for (const k of Object.keys(ALL_SHAPES)) {
+      paths[k] = new Path2D(ALL_SHAPES[k]);
       const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", SHAPES[k]);
+      p.setAttribute("d", ALL_SHAPES[k]);
       svg.appendChild(p);
       try { lengths[k] = p.getTotalLength(); } catch { lengths[k] = 300; }
     }
@@ -71,7 +101,10 @@ export function DoodleBackground() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
-    const pick = () => NAMES[Math.floor(Math.random() * NAMES.length)];
+    const xmas = isChristmas();
+    const one = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+    const pick = () => (xmas && Math.random() < SETTINGS.xmasShare ? one(XMAS_NAMES) : one(NAMES));
+    let flakes: Flake[] = [];
     let W = 0, H = 0, DPR = 1, raf = 0, last = performance.now();
     let items: Item[] = [];
     let color = "";
@@ -96,14 +129,21 @@ export function DoodleBackground() {
       ({ k: pick(), x: rand(0, W), y: initial ? rand(0, H) : H + 80, size: rand(small() ? 34 : 42, small() ? 50 : 64),
          rot: rand(-0.4, 0.4), vr: rand(-0.05, 0.05), vy: rand(8, 16), sway: rand(0, Math.PI * 2) });
 
+    const flake = (initial: boolean): Flake =>
+      ({ x: rand(0, W), y: initial ? rand(0, H) : -10, r: rand(1, 2.6), vy: rand(14, 32), sway: rand(0, Math.PI * 2) });
+
     const build = () => {
       if (still()) {
-        items = slots(small() ? 130 : 170).map((p, i) => ({ k: NAMES[i % NAMES.length], x: p.x, y: p.y, size: small() ? 40 : 52, rot: rand(-0.25, 0.25) }));
+        const pool = xmas ? [...XMAS_NAMES, ...NAMES] : NAMES;
+        items = slots(small() ? 130 : 170).map((p, i) => ({ k: pool[i % pool.length], x: p.x, y: p.y, size: small() ? 40 : 52, rot: rand(-0.25, 0.25) }));
       } else if (SETTINGS.mode === "draw") {
         items = slots(small() ? 150 : 200).slice(0, small() ? 7 : 14).map((p) => drawer(p.x, p.y, Math.random()));
       } else {
         items = Array.from({ length: small() ? 10 : 20 }, () => floater(true));
       }
+      flakes = xmas && !still()
+        ? Array.from({ length: Math.round(SETTINGS.snow * (small() ? 0.5 : 1)) }, () => flake(true))
+        : [];
     };
 
     const drawShape = (it: Item, prog: number, alpha: number, x = it.x) => {
@@ -144,6 +184,19 @@ export function DoodleBackground() {
           if (it.y < -80) { items[i] = floater(false); continue; }
           const edge = Math.max(0, Math.min(1, (it.y + 60) / 120, (H + 60 - it.y) / 160));
           drawShape(it, 1, edge, it.x + Math.sin(it.sway!) * 10);
+        }
+      }
+      if (flakes.length) {
+        ctx.fillStyle = color;
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.vy * dt;
+          f.sway += dt * 0.8;
+          if (f.y > H + 10) { flakes[i] = flake(false); continue; }
+          ctx.globalAlpha = SETTINGS.opacity * 1.4;
+          ctx.beginPath();
+          ctx.arc(f.x + Math.sin(f.sway) * 12, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
       if (!still()) raf = requestAnimationFrame(frame);
