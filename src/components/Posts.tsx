@@ -5,23 +5,39 @@ import { urlFor } from "@/sanity/image";
 import type { Post } from "@/sanity/types";
 
 /** The red date block used on event cards and the event page. */
-export function DateBadge({ date, large = false }: { date: string; large?: boolean }) {
+export function DateBadge({
+  date,
+  large = false,
+}: {
+  date: string;
+  large?: boolean;
+}) {
   const { day, month } = dateParts(date);
   return (
     <div
       aria-hidden="true"
       className={`self-start rounded-lg bg-heart pt-2 pb-2.5 text-center text-on-heart ${large ? "w-20" : "w-16"}`}
     >
-      <span className={`block font-display leading-none font-extrabold tabular-nums ${large ? "text-4xl" : "text-3xl"}`}>
+      <span
+        className={`block font-display leading-none font-extrabold tabular-nums ${large ? "text-4xl" : "text-3xl"}`}
+      >
         {day}
       </span>
-      <span className="mt-1 block font-mono text-[0.7rem] tracking-[0.1em] uppercase">{month}</span>
+      <span className="mt-1 block font-mono text-[0.7rem] tracking-[0.1em] uppercase">
+        {month}
+      </span>
     </div>
   );
 }
 
 export function eventMeta(post: Post) {
-  return [longDate(post.eventDate!), post.eventTime && `kl. ${post.eventTime}`, post.place].filter(Boolean).join(" · ");
+  return [
+    longDate(post.eventDate!),
+    post.eventTime && `kl. ${post.eventTime}`,
+    post.place,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** Event card: the whole card links to the event page. Text is cut after three lines; the picture sits at the bottom. */
@@ -34,9 +50,15 @@ export function EventCard({ post }: { post: Post }) {
       <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
         <DateBadge date={post.eventDate!} />
         <div className="min-w-0">
-          <h3 className="text-lg font-bold group-hover:text-heart">{post.title}</h3>
-          <p className="mt-1 font-mono text-[0.82rem] text-muted">{eventMeta(post)}</p>
-          {post.body && <p className="mt-2 line-clamp-3 whitespace-pre-line">{post.body}</p>}
+          <h3 className="text-lg font-bold group-hover:text-heart">
+            {post.title}
+          </h3>
+          <p className="mt-1 font-mono text-[0.82rem] text-muted">
+            {eventMeta(post)}
+          </p>
+          {post.body && (
+            <p className="mt-2 line-clamp-3 whitespace-pre-line">{post.body}</p>
+          )}
         </div>
       </div>
       {post.image && (
@@ -73,10 +95,18 @@ export function NewsItem({ post }: { post: Post }) {
   );
 }
 
-export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
+export function Empty({
+  title,
+  children,
+}: {
+  title: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="rounded-[10px] border-[1.5px] border-dashed border-line p-7 text-center text-muted">
-      <strong className="mb-1 block font-display text-lg text-ink">{title}</strong>
+      <strong className="mb-1 block font-display text-lg text-ink">
+        {title}
+      </strong>
       {children}
     </div>
   );
