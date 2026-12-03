@@ -12,6 +12,8 @@ const NAV = [
   { href: "/", label: "Nytt" },
   { href: "/varer", label: "Varer" },
   { href: "/om-oss", label: "Om oss" },
+  { href: "/frivillig", label: "Frivillig" },
+  { href: "/samarbeidspartnere", label: "Samarbeid" },
   { href: "/kontakt", label: "Kontakt" },
 ];
 
