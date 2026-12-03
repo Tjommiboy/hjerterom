@@ -5,7 +5,7 @@ export const SHOP_DEFAULTS = {
   name: "Hjerterom i Bergen",
   address: "Steinestøvegen 283, 5131 Bergen",
   phone: "920 79 960",
-  email: "hjerteromibergen@gmail.com",
+  email: "kontakt@hjerteromibergen.org",
 } as const;
 
 /** Address for businesses that want to partner with or donate to Hjerterom. */
