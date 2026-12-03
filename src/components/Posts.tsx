@@ -76,7 +76,7 @@ export function EventCard({ post }: { post: Post }) {
 
 export function NewsItem({ post }: { post: Post }) {
   return (
-    <article className="grid gap-6 border-b border-line py-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <article className="grid gap-5 border-b border-line py-6 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="max-w-2xl min-w-0">
         <div className="label">{shortStamp(post.publishedAt)}</div>
         <h3 className="mt-1.5 text-xl font-bold">{post.title}</h3>
