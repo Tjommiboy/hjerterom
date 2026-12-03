@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isChristmasSeason } from "@/lib/season";
 
 /**
  * Subtle background of one-line drawings (thrift-shop things) behind the whole site.
@@ -24,13 +25,12 @@ const SETTINGS = {
   speed: 1,
   christmas: "auto" as "auto" | "on" | "off",
   xmasShare: 0.6,
-  snow: 28,
+  snow: 70,
 };
 
 const isChristmas = () => {
   if (SETTINGS.christmas !== "auto") return SETTINGS.christmas === "on";
-  const d = new Date();
-  return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+  return isChristmasSeason();
 };
 
 // One-line drawings on a 64×64 grid
