@@ -22,10 +22,15 @@ const esc = (s: string) =>
  */
 export async function notifyShop(n: Notice): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
+  // Purchases and reservations go to the sales inbox, messages to the general contact inbox.
+  // SALES_TO_EMAIL falls back to CONTACT_TO_EMAIL, so one address still works for everything.
+  const to =
+    n.type === "melding"
+      ? process.env.CONTACT_TO_EMAIL
+      : process.env.SALES_TO_EMAIL || process.env.CONTACT_TO_EMAIL;
   const from = process.env.CONTACT_FROM_EMAIL || "Hjerterom nettside <onboarding@resend.dev>";
   if (!apiKey || !to) {
-    console.warn("Email not sent: RESEND_API_KEY or CONTACT_TO_EMAIL is missing.");
+    console.warn(`Email not sent: RESEND_API_KEY or the recipient for "${n.type}" is missing.`);
     return false;
   }
 
