@@ -7,5 +7,11 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "hjerterom" }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Public, non-secret settings for the live site. Secrets (RESEND_API_KEY, SANITY_API_WRITE_TOKEN,
+  // CONTACT_TO_EMAIL) are set in the Cloudflare dashboard and are kept between deploys.
+  "vars": {
+    "CONTACT_FROM_EMAIL": "Hjerterom nettside <noreply@contact.hjerteromibergen.org>",
+    "SALES_TO_EMAIL": "salg@hjerteromibergen.org"
+  }
 }
